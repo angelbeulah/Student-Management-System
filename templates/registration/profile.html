@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile — EduTrack{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+
+<!-- Profile Hero -->
+<div class="profile-hero fade-in mb-4">
+  {% if user.profile_picture %}
+    <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="profile-hero-avatar" style="display:block;">
+  {% else %}
+    <div class="profile-hero-avatar" style="margin:0 auto 16px;">
+      {{ user.username|first|upper }}
+    </div>
+  {% endif %}
+  <h3 class="fw-800 mb-1">{{ user.get_full_name|default:user.username }}</h3>
+  <p style="opacity:.8;margin:0;font-size:.9rem;">@{{ user.username }}</p>
+  <div class="mt-3">
+    {% if user.role == "ADMIN" %}
+      <span class="role-badge admin" style="font-size:.8rem;padding:6px 16px;">Administrator</span>
+    {% elif user.role == "TEACHER" %}
+      <span class="role-badge teacher" style="font-size:.8rem;padding:6px 16px;">Teacher</span>
+    {% else %}
+      <span class="role-badge student" style="font-size:.8rem;padding:6px 16px;">Student</span>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Info Cards -->
+<div class="row g-4 fade-in-1">
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-person-fill text-primary"></i>
+        Account Information
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Username</div>
+            <div class="info-value">{{ user.username }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Full Name</div>
+            <div class="info-value">{{ user.get_full_name|default:"—" }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Email</div>
+            <div class="info-value">{{ user.email|default:"—" }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Phone</div>
+            <div class="info-value">{{ user.phone|default:"—" }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Role</div>
+            <div class="info-value">{{ user.role }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Member Since</div>
+            <div class="info-value">{{ user.date_joined|date:"M d, Y" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if user.role == "STUDENT" %}
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-mortarboard-fill text-success"></i>
+        Student Record
+      </div>
+      <div class="card-body">
+        {% with student=user.student %}
+        {% if student %}
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Department</div>
+            <div class="info-value">{{ student.department.name }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">CGPA</div>
+            <div class="info-value fw-800"
+              style="color:{% if student.cgpa >= 8.5 %}#065f46{% elif student.cgpa >= 6.0 %}#92400e{% else %}#991b1b{% endif %}">
+              {{ student.cgpa }}
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Date of Birth</div>
+            <div class="info-value">{{ student.dob }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Gender</div>
+            <div class="info-value">{{ student.get_gender_display }}</div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="info-label mb-2">Enrolled Courses</div>
+          {% for c in student.courses.all %}
+            <span class="badge bg-success me-1 mb-1" style="font-size:.78rem;padding:5px 11px;">{{ c.name }}</span>
+          {% empty %}
+            <span class="text-muted" style="font-size:.875rem;">No courses enrolled.</span>
+          {% endfor %}
+        </div>
+        {% else %}
+          <p class="text-muted">No student record linked to this account.</p>
+        {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

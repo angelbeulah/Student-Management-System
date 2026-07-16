@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — EduTrack{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Banner -->
+<div class="detail-header fade-in mb-4">
+  <div class="detail-avatar-placeholder" style="font-size:1.8rem;">
+    {{ request.user.username|first|upper }}
+  </div>
+  <div class="detail-info">
+    <h2>Welcome back, {{ request.user.first_name|default:request.user.username }}! 👋</h2>
+    <p class="mb-0" style="opacity:.85;font-size:.9rem;">Here's what's happening in your institution today.</p>
+    <div class="detail-meta">
+      <span><i class="bi bi-calendar3"></i> {% now "l, N j, Y" %}</span>
+      <span><i class="bi bi-person-badge"></i>
+        {% if request.user.role == "ADMIN" %}Administrator{% elif request.user.role == "TEACHER" %}Teacher{% else %}Student{% endif %}
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-4 mb-4">
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card blue fade-in-1">
+      <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-number">{{ total_students }}</div>
+      <div class="stat-label">Total Students</div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card cyan fade-in-2">
+      <div class="stat-icon cyan"><i class="bi bi-building"></i></div>
+      <div class="stat-number">{{ total_departments }}</div>
+      <div class="stat-label">Departments</div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card green fade-in-3">
+      <div class="stat-icon green"><i class="bi bi-journal-bookmark-fill"></i></div>
+      <div class="stat-number">{{ total_courses }}</div>
+      <div class="stat-label">Courses</div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card amber fade-in-4">
+      <div class="stat-icon amber"><i class="bi bi-award-fill"></i></div>
+      <div class="stat-number">{{ average_cgpa|floatformat:2 }}</div>
+      <div class="stat-label">Average CGPA</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4">
+
+  <div class="col-lg-7">
+    <div class="card fade-in-2 h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-lightning-fill text-warning"></i>
+        Quick Actions
+      </div>
+      <div class="card-body d-flex flex-wrap gap-3 align-items-start">
+
+        <a href="{% url 'student_list' %}" class="btn btn-primary">
+          <i class="bi bi-people me-2"></i>View All Students
+        </a>
+
+        {% if request.user.role == "ADMIN" or request.user.role == "TEACHER" %}
+        <a href="{% url 'student_create' %}" class="btn btn-success">
+          <i class="bi bi-person-plus-fill me-2"></i>Add New Student
+        </a>
+        {% endif %}
+
+        <a href="{% url 'profile' %}" class="btn btn-outline-primary">
+          <i class="bi bi-person-circle me-2"></i>My Profile
+        </a>
+
+        {% if request.user.role == "ADMIN" %}
+        <a href="/admin/" class="btn btn-secondary">
+          <i class="bi bi-shield-lock-fill me-2"></i>Admin Panel
+        </a>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card fade-in-3 h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle-fill text-primary"></i>
+        System Info
+      </div>
+      <div class="card-body">
+        <ul class="list-unstyled mb-0" style="font-size:.875rem;">
+          <li class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted">Platform</span>
+            <strong>EduTrack v1.0</strong>
+          </li>
+          <li class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted">Framework</span>
+            <strong>Django 6</strong>
+          </li>
+          <li class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted">Logged in as</span>
+            <strong>{{ request.user.username }}</strong>
+          </li>
+          <li class="d-flex justify-content-between py-2">
+            <span class="text-muted">Role</span>
+            {% if request.user.role == "ADMIN" %}
+              <span class="role-badge admin">Admin</span>
+            {% elif request.user.role == "TEACHER" %}
+              <span class="role-badge teacher">Teacher</span>
+            {% else %}
+              <span class="role-badge student">Student</span>
+            {% endif %}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

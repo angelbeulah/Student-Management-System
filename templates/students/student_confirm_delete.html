@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ student.first_name }} — EduTrack{% endblock %}
+{% block page_title %}Delete Student{% endblock %}
+
+{% block content %}
+
+<div class="delete-card fade-in">
+  <div class="card-body p-5 text-center">
+
+    <div class="icon-wrap">
+      <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+    </div>
+
+    <h4 class="fw-800 mb-2">Delete Student?</h4>
+    <p class="text-muted mb-1">You are about to permanently delete:</p>
+    <p class="fw-700 fs-5 mb-4">{{ student.first_name }} {{ student.last_name }}</p>
+
+    <div class="alert alert-warning text-start mb-4">
+      <i class="bi bi-info-circle-fill me-2"></i>
+      This will remove all student data including course enrollments. <strong>This cannot be undone.</strong>
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="d-flex gap-3 justify-content-center">
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-trash-fill me-2"></i>Yes, Delete
+        </button>
+        <a href="{% url 'student_list' %}" class="btn btn-secondary">
+          <i class="bi bi-x-lg me-2"></i>Cancel
+        </a>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.first_name }} {{ student.last_name }} — EduTrack{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+
+{% block content %}
+
+<!-- Header Banner -->
+<div class="detail-header fade-in">
+  {% if student.photo %}
+    <img src="{{ student.photo.url }}" alt="{{ student.first_name }}" class="detail-avatar">
+  {% else %}
+    <div class="detail-avatar-placeholder">
+      {{ student.first_name|first|upper }}{{ student.last_name|first|upper }}
+    </div>
+  {% endif %}
+  <div class="detail-info">
+    <h2>{{ student.first_name }} {{ student.last_name }}</h2>
+    <div class="detail-meta">
+      <span><i class="bi bi-building"></i> {{ student.department.name }}</span>
+      <span><i class="bi bi-envelope"></i> {{ student.email }}</span>
+      <span><i class="bi bi-phone"></i> {{ student.phone }}</span>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+      {% if request.user.role == "ADMIN" or request.user.role == "TEACHER" %}
+      <a href="{% url 'student_update' student.id %}" class="btn btn-warning btn-sm">
+        <i class="bi bi-pencil-fill me-1"></i>Edit
+      </a>
+      {% endif %}
+      {% if request.user.role == "ADMIN" %}
+      <a href="{% url 'student_delete' student.id %}" class="btn btn-danger btn-sm">
+        <i class="bi bi-trash-fill me-1"></i>Delete
+      </a>
+      {% endif %}
+      <a href="{% url 'student_list' %}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Info Grid -->
+<div class="row g-4 fade-in-1">
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-person-lines-fill text-primary"></i>
+        Personal Information
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Full Name</div>
+            <div class="info-value">{{ student.first_name }} {{ student.last_name }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Date of Birth</div>
+            <div class="info-value">{{ student.dob }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Gender</div>
+            <div class="info-value">{{ student.get_gender_display }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Phone</div>
+            <div class="info-value">{{ student.phone }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Email</div>
+            <div class="info-value">{{ student.email }}</div>
+          </div>
+          {% if student.user %}
+          <div class="info-item">
+            <div class="info-label">Username</div>
+            <div class="info-value">{{ student.user.username }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-award-fill text-warning"></i>
+        Academic Info
+      </div>
+      <div class="card-body">
+        <div class="text-center mb-3">
+          <div style="font-size:3rem;font-weight:800;
+            color:{% if student.cgpa >= 8.5 %}#065f46{% elif student.cgpa >= 6.0 %}#92400e{% else %}#991b1b{% endif %}">
+            {{ student.cgpa }}
+          </div>
+          <div class="text-muted" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;">CGPA</div>
+        </div>
+        <div class="info-item mb-2">
+          <div class="info-label">Department</div>
+          <div class="info-value">{{ student.department.name }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Building</div>
+          <div class="info-value">{{ student.department.building }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-journal-bookmark-fill text-success"></i>
+        Enrolled Courses
+      </div>
+      <div class="card-body">
+        {% for c in student.courses.all %}
+          <span class="badge bg-success me-1 mb-2" style="font-size:.78rem;padding:6px 12px;">
+            {{ c.name }}
+          </span>
+        {% empty %}
+          <p class="text-muted mb-0" style="font-size:.875rem;">No courses enrolled.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
